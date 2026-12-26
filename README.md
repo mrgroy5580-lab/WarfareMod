@@ -107,6 +107,10 @@ setx JAVA_HOME $env:JAVA_HOME                                       # запом
 ```
 
 и переоткрыть PowerShell. После этого и `gradle -v` покажет `JVM: 17.x`,
+и `.\gradlew.bat runClient` заработает напрямую. Учтите: при первом запуске
+Gradle также автоматически скачает JDK 25 (тулчейн для Mavenizer внутри
+актуального ForgeGradle 7, ~200 МБ один раз в `~/.gradle/jdks`) — игра и компиляция
+мода при этом остаются на Java 17, нужен просто интернет.
 и `.\gradlew.bat runClient` заработает напрямую.
 
 Если JDK 17 на машине нет вообще — поставьте Adoptium Temurin 17
