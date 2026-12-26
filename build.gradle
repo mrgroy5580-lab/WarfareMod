@@ -77,6 +77,17 @@ minecraft {
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             property 'forge.logging.console.level', 'debug'
 
+            // Dev-environment mixin refmap remapping (required for GeckoLib):
+            // GeckoLib ships geckolib.refmap.json mapping mixin targets to SRG
+            // names (e.g. TextureManager;m_118506_), but the dev runtime uses
+            // official/Mojang names (getTexture). Without remapping, Mixin fails
+            // with "Critical injection failure ... could not find any targets
+            // matching ...m_118506_..." and the client crashes at startup.
+            // ForgeGradle already generates build/createSrgToMcp/output.srg as a
+            // dependency of every run task (prepareRuns -> createSrgToMcp).
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
