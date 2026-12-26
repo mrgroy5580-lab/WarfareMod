@@ -11,5 +11,5 @@ repo/
 .classpath
 .settings/
 bin/
-# (Gradle wrapper 8.8 is committed: the developer's local Gradle is 8.1.1 on
+# (Gradle wrapper 9.3.0 is committed: the developer's local Gradle is 8.1.1 on
 #  a Java 8 JAVA_HOME and cannot generate a wrapper in the project root.)
