@@ -79,7 +79,10 @@
 Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+: на Java 8/11 сборка упадёт
 с ошибкой `Dependency requires at least JVM runtime version 17`.
 
-**Windows (проще всего):** в корне репозитория лежат `run-client.bat` и `dev.ps1` —
+**Windows (проще всего):** обычный `.\gradlew.bat runClient` теперь тоже работает, даже если
+`JAVA_HOME` указывает на старую Java 8: `gradlew.bat` спрашивает `tools/find-jdk17.ps1`,
+и если в системе есть JDK 17 (в PATH или в стандартных папках), Gradle запускается от неё.
+Дополнительно в корне лежат `run-client.bat` и `dev.ps1` —
 они сами находят установленный JDK 17/21 (в т.ч. если `JAVA_HOME` сейчас указывает
 на Java 8 — старую Java удалять не нужно), выставляют `JAVA_HOME` только для этого
 запуска и стартуют Gradle:

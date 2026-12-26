@@ -16,6 +16,17 @@
 
 @if "%DEBUG%"=="" @echo off
 @rem ##########################################################################
+@rem  Warfare fix: ForgeGradle 7 needs a Java 17+ JVM. If JAVA_HOME points
+@rem  to an older Java (e.g. Java 8) while a JDK 17 is installed, prefer
+@rem  the JDK 17. tools\find-jdk17.ps1 prints KEEP (leave JAVA_HOME),
+@rem  UNSET (clear JAVA_HOME so PATH java is used) or a JDK home path.
+@rem ##########################################################################
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\find-jdk17.ps1"`) do (
+    if /i "%%i"=="UNSET" set "JAVA_HOME="
+    if /i not "%%i"=="KEEP" if /i not "%%i"=="UNSET" set "JAVA_HOME=%%i"
+)
+
+@rem ##########################################################################
 @rem
 @rem  Gradle startup script for Windows
 @rem

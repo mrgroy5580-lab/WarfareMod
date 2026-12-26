@@ -114,6 +114,35 @@ esac
 CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
 
 
+# --- Warfare fix: ForgeGradle 7 needs a Java 17+ JVM. If JAVA_HOME points to
+# an older Java but `java` on PATH is 17+, prefer PATH (unset JAVA_HOME).
+warfare_java_major() {
+    "$1" -version 2>&1 | head -n 1 | sed -n 's/.*"\([0-9][0-9]*\).*/\1/p'
+}
+if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+    warfare_home_major=$(warfare_java_major "$JAVA_HOME/bin/java")
+    case "$warfare_home_major" in
+        ''|*[!0-9]*)
+            ;;
+        *)
+            if [ "$warfare_home_major" -lt 17 ] && command -v java >/dev/null 2>&1; then
+                warfare_path_major=$(warfare_java_major "$(command -v java)")
+                case "$warfare_path_major" in
+                    ''|*[!0-9]*)
+                        ;;
+                    *)
+                        if [ "$warfare_path_major" -ge 17 ]; then
+                            unset JAVA_HOME
+                        fi
+                        ;;
+                esac
+            fi
+            ;;
+    esac
+fi
+unset warfare_home_major warfare_path_major
+# --- end Warfare fix ---
+
 # Determine the Java command to use to start the JVM.
 if [ -n "$JAVA_HOME" ] ; then
     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
