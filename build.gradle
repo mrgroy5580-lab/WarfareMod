@@ -115,8 +115,9 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    // GeckoLib 4 maven
-    maven { url = 'https://dl.cloudsmith.io/public/geckolib/geckolib/maven/' }
+    // GeckoLib 4 maven (Cloudsmith owner is "geckolib3", NOT "geckolib" -
+    // the latter 404s every artifact, including the 4.8.6 pom/jar).
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
 
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
