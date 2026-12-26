@@ -11,7 +11,5 @@ repo/
 .classpath
 .settings/
 bin/
-# Gradle wrapper is generated locally by the developer (`gradle wrapper`), not committed
-gradlew
-gradlew.bat
-gradle/wrapper/
+# (Gradle wrapper 8.8 is committed: the developer's local Gradle is 8.1.1 on
+#  a Java 8 JAVA_HOME and cannot generate a wrapper in the project root.)

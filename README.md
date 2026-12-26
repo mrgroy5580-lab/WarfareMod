@@ -75,43 +75,39 @@
 
 ## Сборка и запуск
 
-Требуется **JDK 17** (именно JDK, не JRE!), локально установленный **Gradle** и
-интернет при первой сборке. Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+:
+Требуется **JDK 17** (именно JDK, не JRE!) и интернет при первой сборке
+(Gradle приедет через готовый wrapper 8.8 из репозитория). Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+:
 на Java 8/11 сборка упадёт с ошибкой `Dependency requires at least JVM runtime version 17`.
-
-Gradle wrapper в репозиторий **не коммитится** — генерируется локально один раз
-(строки `gradlew*` и `gradle/wrapper/` для этого в `.gitignore`):
 
 **Windows:**
 
+Wrapper 8.8 лежит в репозитории, генерировать ничего не надо. Запуск — через
+`run-client.bat` (он сам находит JDK 17/21 и выставляет `JAVA_HOME` на этот запуск):
+
 ```powershell
-.\run-client.bat   # всё остальное скрипт сделает сам, см. ниже
+.\run-client.bat            # тестовый клиент (runClient)
+.\dev.ps1 build             # собрать мод: build/libs/warfare-0.1.0.jar
+.\dev.ps1 runServer         # выделенный сервер
 ```
 
-Что происходит при первом запуске `run-client.bat`:
-1. `dev.ps1` ищет JDK 17/21 с `javac` (в т.ч. если `JAVA_HOME` сейчас указывает
-   на Java 8 — ваш случай: `java -version` показывает Temurin 17, а Gradle-daemon
-   берёт Java 8 из `JAVA_HOME`) и выставляет `JAVA_HOME` только для этого запуска.
-   Старую Java 8 удалять не нужно. Проверка: `gradle -v` должен показать `JVM: 17.x`,
-   а не `1.8.x`.
-2. Если `gradlew.bat` в проекте нет, скрипт генерирует wrapper 8.8 **во временной
-   пустой папке** (`gradle wrapper --gradle-version 8.8`) и копирует его в проект.
-   Во временной — чтобы не конфигурировать сам проект на этом этапе: прямой
-   `gradle wrapper` в папке проекта сначала резолвит плагины ForgeGradle/renamer
-   и на старом Gradle/Java падает. Сгенерированный wrapper потом запускает уже
-   Gradle 8.8 (скачает дистрибутив сам при первом старте).
-3. Запускается задача: по умолчанию `runClient`, либо любая другая:
-   `.\dev.ps1 build` (собрать мод в `build/libs/warfare-0.1.0.jar`), `.\dev.ps1 runServer`.
+Почему именно так: если `JAVA_HOME` указывает на старую Java 8, а в PATH лежит
+Temurin 17, Gradle-daemon всё равно стартует на Java 8 из `JAVA_HOME` (проверяется
+`gradle -v` → `JVM: 1.8.x`) и сборка падает на плагинах, которым нужна JVM 17+.
+`dev.ps1` это обходит автоматически. Если wrapper вдруг отсутствует, скрипт
+сгенерирует его сам во временной папке одной командой
+`gradle wrapper --gradle-version 8.8` — в **пустой** папке, а не в проекте:
+генерация в корне проекта сначала конфигурирует проект и резолвит плагины
+ForgeGradle/renamer, чему нужны уже JDK 17 и свежий Gradle.
 
-Ручной вариант той же генерации (без скрипта):
+Постоянный фикс для машины (чтобы работали и прямые команды): один раз выполнить
 
 ```powershell
 $env:JAVA_HOME = Split-Path (Split-Path (Get-Command java).Source)  # JDK 17 из PATH
-mkdir $env:TEMP\wrapgen -Force; cd $env:TEMP\wrapgen
-gradle wrapper --gradle-version 8.8 --distribution-type bin
-cd <папка проекта>; Copy-Item $env:TEMP\wrapgen\gradlew* . -Force; Copy-Item $env:TEMP\wrapgen\gradle . -Recurse -Force
-.\gradlew.bat runClient
+setx JAVA_HOME $env:JAVA_HOME                                       # запомнить навсегда
 ```
+
+и переоткрыть PowerShell. После этого и `gradle -v` покажет `JVM: 17.x`,
+и `.\gradlew.bat runClient` заработает напрямую.
 
 Если JDK 17 на машине нет вообще — поставьте Adoptium Temurin 17
 (<https://adoptium.net/temurin/releases/?version=17>).
@@ -120,7 +116,6 @@ cd <папка проекта>; Copy-Item $env:TEMP\wrapgen\gradlew* . -Force; C
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
-gradle wrapper --gradle-version 8.8   # один раз
 ./gradlew runClient                    # тестовый клиент
 ./gradlew build                        # готовый мод: build/libs/warfare-0.1.0.jar
 ```
