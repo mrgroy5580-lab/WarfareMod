@@ -75,36 +75,43 @@
 
 ## Сборка и запуск
 
-Требуется **JDK 17** (именно JDK, не JRE!), интернет при первой сборке.
-Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+: на Java 8/11 сборка упадёт
-с ошибкой `Dependency requires at least JVM runtime version 17`.
+Требуется **JDK 17** (именно JDK, не JRE!), локально установленный **Gradle** и
+интернет при первой сборке. Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+:
+на Java 8/11 сборка упадёт с ошибкой `Dependency requires at least JVM runtime version 17`.
 
-**Windows (проще всего):** обычный `.\gradlew.bat runClient` теперь тоже работает, даже если
-`JAVA_HOME` указывает на старую Java 8: `gradlew.bat` спрашивает `tools/find-jdk17.ps1`,
-и если в системе есть JDK 17 (в PATH или в стандартных папках), Gradle запускается от неё.
-Дополнительно в корне лежат `run-client.bat` и `dev.ps1` —
-они сами находят установленный JDK 17/21 (в т.ч. если `JAVA_HOME` сейчас указывает
-на Java 8 — старую Java удалять не нужно), выставляют `JAVA_HOME` только для этого
-запуска и стартуют Gradle:
+Gradle wrapper в репозиторий **не коммитится** — генерируется локально один раз
+(строки `gradlew*` и `gradle/wrapper/` для этого в `.gitignore`):
+
+**Windows:**
 
 ```powershell
+# 0) Если JAVA_HOME указывает на старую Java 8, а `java -version` показывает 17, -
+#    выставить JAVA_HOME на JDK 17 из PATH (для текущей сессии PowerShell):
+$env:JAVA_HOME = Split-Path (Split-Path (Get-Command java).Source)
+gradle -v          # в выводе должно быть JVM: 17.x
+
+# 1) Сгенерировать wrapper (один раз):
+gradle wrapper --gradle-version 8.8
+
+# 2) Запуск. run-client.bat/dev.ps1 сами находят JDK 17/21 и выставляют JAVA_HOME
+#    только для этого запуска (старую Java 8 удалять не нужно):
 .\run-client.bat          # тестовый клиент (runClient)
 .\dev.ps1 build           # собрать мод: build/libs/warfare-0.1.0.jar
 .\dev.ps1 runServer       # выделенный сервер
+#    или напрямую: .\gradlew.bat runClient
 ```
 
 Если JDK 17 на машине нет вообще — поставьте Adoptium Temurin 17
-(<https://adoptium.net/temurin/releases/?version=17>) и запустите скрипт ещё раз.
+(<https://adoptium.net/temurin/releases/?version=17>).
 
 **Вручную / Linux / macOS:**
 
 ```bash
-export JAVA_HOME=/path/to/jdk-17   # Windows PowerShell: $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17..."
-./gradlew runClient         # тестовый клиент
-./gradlew build             # готовый мод: build/libs/warfare-0.1.0.jar
+export JAVA_HOME=/path/to/jdk-17
+gradle wrapper --gradle-version 8.8   # один раз
+./gradlew runClient                    # тестовый клиент
+./gradlew build                        # готовый мод: build/libs/warfare-0.1.0.jar
 ```
-
-Gradle wrapper (8.8) уже в репозитории (взят из MinecraftForge 1.20.1).
 
 ## Конвертер модели: `tools/glb_to_geckolib.py`
 

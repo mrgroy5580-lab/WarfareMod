@@ -72,5 +72,10 @@ $env:JAVA_HOME = $found
 $env:PATH = "$found\bin;$env:PATH"
 Write-Host "JAVA_HOME = $found"
 Write-Host "Задача Gradle: $task"
+if (-not (Test-Path '.\gradlew.bat')) {
+    Write-Host 'gradlew.bat не найден: wrapper генерируется локально один раз командой:' -ForegroundColor Yellow
+    Write-Host '  gradle wrapper --gradle-version 8.8'
+    exit 1
+}
 & '.\gradlew.bat' $task
 exit $LASTEXITCODE

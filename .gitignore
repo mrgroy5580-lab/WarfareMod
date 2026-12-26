@@ -11,3 +11,7 @@ repo/
 .classpath
 .settings/
 bin/
+# Gradle wrapper is generated locally by the developer (`gradle wrapper`), not committed
+gradlew
+gradlew.bat
+gradle/wrapper/
