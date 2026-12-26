@@ -49,7 +49,7 @@ public class BulletRenderer extends EntityRenderer<BulletEntity> {
     }
 
     @Override
-    protected boolean shouldShowNameplate(BulletEntity entity) {
+    protected boolean shouldShowName(BulletEntity entity) {
         return false;
     }
 }

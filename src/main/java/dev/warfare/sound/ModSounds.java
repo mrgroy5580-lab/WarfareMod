@@ -17,15 +17,15 @@ public final class ModSounds {
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Warfare.MODID);
 
     public static final RegistryObject<SoundEvent> SHOT =
-            SOUNDS.register("ak74m_shot", () -> SoundEvent.createVariableRangeLocation(
+            SOUNDS.register("ak74m_shot", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(Warfare.MODID, "ak74m_shot")));
 
     public static final RegistryObject<SoundEvent> RELOAD =
-            SOUNDS.register("ak74m_reload", () -> SoundEvent.createVariableRangeLocation(
+            SOUNDS.register("ak74m_reload", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(Warfare.MODID, "ak74m_reload")));
 
     public static final RegistryObject<SoundEvent> DRY_FIRE =
-            SOUNDS.register("ak74m_dry_fire", () -> SoundEvent.createVariableRangeLocation(
+            SOUNDS.register("ak74m_dry_fire", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(Warfare.MODID, "ak74m_dry_fire")));
 
     private ModSounds() {}

@@ -7,7 +7,7 @@ import dev.warfare.init.ModEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.gui.overlay.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,7 +20,7 @@ public final class WarfareClient {
 
     public static final KeyMapping RELOAD_KEY = new KeyMapping(
             "key.warfare.reload",
-            net.minecraftforge.client.event.InputEvent.Type.KEYSYM,
+            com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R,
             "key.categories.warfare");
 

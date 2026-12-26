@@ -21,7 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.IClientItemExtensions;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -127,10 +127,13 @@ public class GunItem extends Item implements GeoItem {
      * Trigger a synced animation on every client that can see {@code player}
      * (including the shooter). Must be called server-side.
      */
-    private static void triggerAnimServer(Level level, Player player, ItemStack stack, String animName) {
+    private void triggerAnimServer(Level level, Player player, ItemStack stack, String animName) {
         if (level instanceof ServerLevel) {
             long instanceId = GeoItem.getOrAssignId(stack, (ServerLevel) level);
-            SingletonGeoAnimatable.triggerAnim(player, instanceId, CONTROLLER_NAME, animName);
+            // triggerAnim is a default instance method on SingletonGeoAnimatable
+            // (only registerSyncedAnimatable is static in GeckoLib 4.8.6), so it
+            // must be called on this GunItem instance, not on the interface.
+            triggerAnim(player, instanceId, CONTROLLER_NAME, animName);
         }
     }
 
