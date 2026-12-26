@@ -1,0 +1,13 @@
+{
+  "itemGroup.warfare.combat": "Warfare — огнестрельное оружие",
+  "item.warfare.ak74m": "АК-74М",
+  "item.warfare.ammo_545": "Патроны 5,45×39 мм",
+  "entity.warfare.bullet": "Пуля",
+  "gui.warfare.ammo": "Патроны: %s / %s",
+  "gui.warfare.reloading": "Перезарядка...",
+  "key.warfare.reload": "Перезарядить оружие",
+  "key.categories.warfare": "Warfare",
+  "subtitles.warfare.ak74m_shot": "Выстрел АК-74М",
+  "subtitles.warfare.ak74m_reload": "Перезарядка оружия",
+  "subtitles.warfare.ak74m_dry_fire": "Щелчок пустого магазина"
+}
