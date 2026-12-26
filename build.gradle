@@ -1,10 +1,12 @@
 plugins {
     id 'eclipse'
     id 'idea'
-    id 'java'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[7.0,8)'
-    id 'net.minecraftforge.renamer' version '1.1.8+'
+    // Pinned ForgeGradle 6 line: the last FG line whose Mavenizer runs on the
+    // project Java 17 toolchain. Newer FG7 releases resolve to versions that
+    // require Gradle 9.3+ and a Java 25 toolchain (see Tools.MAVENIZER),
+    // which broke builds for this 1.20.1 / Java 17 project.
+    id 'net.minecraftforge.gradle' version '6.0.16'
 }
 
 version = mod_version
@@ -13,51 +15,61 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-println "Java: ${providers.systemProperty('java.version').get()}, " +
-        "JVM: ${providers.systemProperty('java.vm.version').get()} (${providers.systemProperty('java.vendor').get()}), " +
-        "Arch: ${providers.systemProperty('os.arch').get()}"
-
 minecraft {
+    // Declare which mappings to use
     mappings channel: mapping_channel, version: mapping_version
 
     runs {
-        configureEach {
-            workingDir.convention layout.projectDirectory.dir('run')
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
         }
 
-        register('client') {
-            systemProperty 'forge.enabledGameTestNamespaces', mod_id
-        }
-
-        register('server') {
-            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
             args '--nogui'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
         }
 
-        register('data') {
-            workingDir = layout.projectDirectory.dir('run-data')
-            args '--mod', mod_id, '--all', '--output', layout.projectDirectory.dir('src/generated/resources'), '--existing', layout.projectDirectory.dir('src/main/resources')
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
         }
     }
 }
 
 repositories {
-    minecraft.mavenizer(it)
-    maven fg.forgeMaven
-    maven fg.minecraftLibsMaven
     // GeckoLib 4 maven
     maven { url = 'https://dl.cloudsmith.io/public/geckolib/geckolib/maven/' }
 }
 
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // GeckoLib 4 (SRG jar from maven, deobfuscated to official mappings by the renamer).
-    // NOTE: this is the modern ForgeGradle 7 equivalent of the old FG6 `fg.deobf(...)` line.
-    implementation renamer.dependency("software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}")
+    // GeckoLib 4, deobfuscated from SRG to the official mappings by ForgeGradle.
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}")
 }
 
-// Expand ${...} placeholders in mods.toml / pack.mcmeta from gradle.properties
+// Expand ${...} placeholders in mods.toml / pack.mcmeta from gradle.properties.
+// A missing property will result in an error.
 tasks.named('processResources', ProcessResources) {
     var replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
@@ -84,23 +96,8 @@ tasks.named('jar', Jar) {
                 'Implementation-Vendor'   : mod_authors
         ])
     }
-    archiveClassifier = 'unobfuscated'
-}
-
-renamer.mappings.from minecraft.dependency.toSrgFile
-
-renamer.classes(tasks.named('jar', Jar)) {
-    archiveClassifier = ''
-}
-
-publishing {
-    repositories {
-        maven { url = layout.projectDirectory.dir('repo').asFile.toURI() }
-    }
-    publications.register('mavenJava', MavenPublication) {
-        from components.java
-        artifact renameJar
-    }
+    // ForgeGradle 6 automatically registers reobfJar for this task, so the
+    // production jar in build/libs is reobfuscated (SRG) without extra wiring.
 }
 
 tasks.withType(JavaCompile).configureEach {
