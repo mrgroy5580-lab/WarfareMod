@@ -73,9 +73,31 @@ $env:PATH = "$found\bin;$env:PATH"
 Write-Host "JAVA_HOME = $found"
 Write-Host "Задача Gradle: $task"
 if (-not (Test-Path '.\gradlew.bat')) {
-    Write-Host 'gradlew.bat не найден: wrapper генерируется локально один раз командой:' -ForegroundColor Yellow
-    Write-Host '  gradle wrapper --gradle-version 8.8'
-    exit 1
+    # Wrapper в репозиторий не коммитится - генерируем его локально.
+    # Важно: генерируем во ВРЕМЕННОЙ ПУСТОЙ папке, а не в папке проекта:
+    # `gradle wrapper` в проекте сначала конфигурирует проект и тащит плагины
+    # ForgeGradle/renamer, которым нужен уже Java 17 + свежий Gradle.
+    Write-Host 'gradlew.bat не найден - генерирую wrapper 8.8 во временной папке...'
+    if (-not (Get-Command gradle -ErrorAction SilentlyContinue)) {
+        Write-Host 'Команда gradle не найдена в PATH. Установите Gradle 8.8+ (https://gradle.org/install/) или сгенерируйте wrapper вручную.' -ForegroundColor Red
+        exit 1
+    }
+    $wrapTmp = Join-Path $env:TEMP ('warfare-wrapgen-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $wrapTmp | Out-Null
+    Push-Location $wrapTmp
+    & gradle wrapper --gradle-version 8.8 --distribution-type bin
+    $genCode = $LASTEXITCODE
+    Pop-Location
+    if ($genCode -ne 0) {
+        Write-Host "Генерация wrapper не удалась (код $genCode). Установленный Gradle должен запускаться на JVM 17+ (JAVA_HOME выше уже выставлен скриптом)." -ForegroundColor Red
+        Remove-Item $wrapTmp -Recurse -Force -ErrorAction SilentlyContinue
+        exit $genCode
+    }
+    Copy-Item (Join-Path $wrapTmp 'gradlew.bat') '.\gradlew.bat' -Force
+    Copy-Item (Join-Path $wrapTmp 'gradlew') '.\gradlew' -Force -ErrorAction SilentlyContinue
+    Copy-Item (Join-Path $wrapTmp 'gradle') '.\gradle' -Recurse -Force
+    Remove-Item $wrapTmp -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host 'Wrapper 8.8 сгенерирован и скопирован в проект.'
 }
 & '.\gradlew.bat' $task
 exit $LASTEXITCODE

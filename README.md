@@ -85,20 +85,32 @@ Gradle wrapper в репозиторий **не коммитится** — ге�
 **Windows:**
 
 ```powershell
-# 0) Если JAVA_HOME указывает на старую Java 8, а `java -version` показывает 17, -
-#    выставить JAVA_HOME на JDK 17 из PATH (для текущей сессии PowerShell):
-$env:JAVA_HOME = Split-Path (Split-Path (Get-Command java).Source)
-gradle -v          # в выводе должно быть JVM: 17.x
+.\run-client.bat   # всё остальное скрипт сделает сам, см. ниже
+```
 
-# 1) Сгенерировать wrapper (один раз):
-gradle wrapper --gradle-version 8.8
+Что происходит при первом запуске `run-client.bat`:
+1. `dev.ps1` ищет JDK 17/21 с `javac` (в т.ч. если `JAVA_HOME` сейчас указывает
+   на Java 8 — ваш случай: `java -version` показывает Temurin 17, а Gradle-daemon
+   берёт Java 8 из `JAVA_HOME`) и выставляет `JAVA_HOME` только для этого запуска.
+   Старую Java 8 удалять не нужно. Проверка: `gradle -v` должен показать `JVM: 17.x`,
+   а не `1.8.x`.
+2. Если `gradlew.bat` в проекте нет, скрипт генерирует wrapper 8.8 **во временной
+   пустой папке** (`gradle wrapper --gradle-version 8.8`) и копирует его в проект.
+   Во временной — чтобы не конфигурировать сам проект на этом этапе: прямой
+   `gradle wrapper` в папке проекта сначала резолвит плагины ForgeGradle/renamer
+   и на старом Gradle/Java падает. Сгенерированный wrapper потом запускает уже
+   Gradle 8.8 (скачает дистрибутив сам при первом старте).
+3. Запускается задача: по умолчанию `runClient`, либо любая другая:
+   `.\dev.ps1 build` (собрать мод в `build/libs/warfare-0.1.0.jar`), `.\dev.ps1 runServer`.
 
-# 2) Запуск. run-client.bat/dev.ps1 сами находят JDK 17/21 и выставляют JAVA_HOME
-#    только для этого запуска (старую Java 8 удалять не нужно):
-.\run-client.bat          # тестовый клиент (runClient)
-.\dev.ps1 build           # собрать мод: build/libs/warfare-0.1.0.jar
-.\dev.ps1 runServer       # выделенный сервер
-#    или напрямую: .\gradlew.bat runClient
+Ручной вариант той же генерации (без скрипта):
+
+```powershell
+$env:JAVA_HOME = Split-Path (Split-Path (Get-Command java).Source)  # JDK 17 из PATH
+mkdir $env:TEMP\wrapgen -Force; cd $env:TEMP\wrapgen
+gradle wrapper --gradle-version 8.8 --distribution-type bin
+cd <папка проекта>; Copy-Item $env:TEMP\wrapgen\gradlew* . -Force; Copy-Item $env:TEMP\wrapgen\gradle . -Recurse -Force
+.\gradlew.bat runClient
 ```
 
 Если JDK 17 на машине нет вообще — поставьте Adoptium Temurin 17
