@@ -75,10 +75,28 @@
 
 ## Сборка и запуск
 
-Требуется **JDK 17** и интернет при первой сборке.
+Требуется **JDK 17** (именно JDK, не JRE!), интернет при первой сборке.
+Gradle-daemon и ForgeGradle 7 сами требуют JVM 17+: на Java 8/11 сборка упадёт
+с ошибкой `Dependency requires at least JVM runtime version 17`.
+
+**Windows (проще всего):** в корне репозитория лежат `run-client.bat` и `dev.ps1` —
+они сами находят установленный JDK 17/21 (в т.ч. если `JAVA_HOME` сейчас указывает
+на Java 8 — старую Java удалять не нужно), выставляют `JAVA_HOME` только для этого
+запуска и стартуют Gradle:
+
+```powershell
+.\run-client.bat          # тестовый клиент (runClient)
+.\dev.ps1 build           # собрать мод: build/libs/warfare-0.1.0.jar
+.\dev.ps1 runServer       # выделенный сервер
+```
+
+Если JDK 17 на машине нет вообще — поставьте Adoptium Temurin 17
+(<https://adoptium.net/temurin/releases/?version=17>) и запустите скрипт ещё раз.
+
+**Вручную / Linux / macOS:**
 
 ```bash
-./gradlew genIntellijRuns   # или genEclipseRuns — необязательно
+export JAVA_HOME=/path/to/jdk-17   # Windows PowerShell: $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17..."
 ./gradlew runClient         # тестовый клиент
 ./gradlew build             # готовый мод: build/libs/warfare-0.1.0.jar
 ```
