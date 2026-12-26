@@ -1,11 +1,14 @@
 package dev.warfare.client;
 
 import dev.warfare.Warfare;
+import dev.warfare.client.gui.GunHudOverlay;
 import dev.warfare.client.renderer.BulletRenderer;
 import dev.warfare.init.ModEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.gui.overlay.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -24,6 +27,12 @@ public final class WarfareClient {
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(RELOAD_KEY);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
+        // Weapon HUD (ammo counter) drawn above the vanilla crosshair layer.
+        event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "gun_hud", GunHudOverlay::render);
     }
 
     @SubscribeEvent

@@ -9,5 +9,6 @@
   "key.categories.warfare": "Warfare",
   "subtitles.warfare.ak74m_shot": "Выстрел АК-74М",
   "subtitles.warfare.ak74m_reload": "Перезарядка оружия",
-  "subtitles.warfare.ak74m_dry_fire": "Щелчок пустого магазина"
+  "subtitles.warfare.ak74m_dry_fire": "Щелчок пустого магазина",
+  "gui.warfare.reserve": "Запас: %s"
 }

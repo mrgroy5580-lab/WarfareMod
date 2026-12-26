@@ -9,5 +9,6 @@
   "key.categories.warfare": "Warfare",
   "subtitles.warfare.ak74m_shot": "AK-74M fires",
   "subtitles.warfare.ak74m_reload": "Weapon reloads",
-  "subtitles.warfare.ak74m_dry_fire": "Dry fire click"
+  "subtitles.warfare.ak74m_dry_fire": "Dry fire click",
+  "gui.warfare.reserve": "Reserve: %s"
 }

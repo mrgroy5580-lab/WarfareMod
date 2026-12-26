@@ -220,7 +220,7 @@ public class GunItem extends Item implements GeoItem {
         if (getAmmo(stack) >= MAX_AMMO) {
             return false;
         }
-        if (countReserveAmmo(player) <= 0) {
+        if (!player.getAbilities().instabuild && countReserveAmmo(player) <= 0) {
             level.playSound(null, player.blockPosition(), ModSounds.DRY_FIRE.get(),
                     SoundSource.PLAYERS, 0.7F, 1.0F);
             return false;
@@ -244,11 +244,34 @@ public class GunItem extends Item implements GeoItem {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!level.isClientSide() && entity instanceof Player
+        if (level.isClientSide()) {
+            return;
+        }
+        if (level instanceof ServerLevel && entity instanceof Player) {
+            CompoundTag tag = stack.getTag();
+            if (tag == null || !tag.contains(GeoItem.ID_NBT_KEY)) {
+                GeoItem.getOrAssignId(stack, (ServerLevel) level);
+            }
+        }
+        if (entity instanceof Player
                 && isReloading(stack, level)
                 && level.getGameTime() >= stack.getOrCreateTag().getLong(NBT_RELOAD_END)) {
             finishReload(level, (Player) entity, stack);
         }
+    }
+
+    /** 0..1 reload progress for the HUD (reads the server-synced stack NBT on the client). */
+    public static float getReloadProgress(ItemStack stack, Level level) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return 0.0F;
+        }
+        long remaining = tag.getLong(NBT_RELOAD_END) - level.getGameTime();
+        if (remaining <= 0) {
+            return 1.0F;
+        }
+        float progress = 1.0F - (float) remaining / (float) RELOAD_TICKS;
+        return Math.max(0.0F, Math.min(1.0F, progress));
     }
 
     // --------------------------------------------------------------------- NBT
@@ -271,10 +294,8 @@ public class GunItem extends Item implements GeoItem {
         stack.getOrCreateTag().putInt(NBT_AMMO, Math.max(0, Math.min(MAX_AMMO, ammo)));
     }
 
-    private static int countReserveAmmo(Player player) {
-        if (player.getAbilities().instabuild) {
-            return MAX_AMMO;
-        }
+    /** Actual number of spare rounds in the player's inventory. Used by the HUD too. */
+    public static int countReserveAmmo(Player player) {
         int total = 0;
         for (ItemStack inv : player.getInventory().items) {
             if (inv.is(ModItems.AMMO_545.get())) {
