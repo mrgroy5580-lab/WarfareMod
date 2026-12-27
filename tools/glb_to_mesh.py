@@ -93,17 +93,22 @@ def hand_strip(rect):
     return (x0 / 64.0, (y1 - 4) / 64.0, x1 / 64.0, y1 / 64.0)
 
 def finger_slice(rect, index, count=4):
-    """One finger's slice of a hand strip."""
+    """One finger's slice of a hand strip (bottom 4px rows, like hand_strip).
+    rect is in PIXELS."""
     x0, y0, x1, y1 = rect
     w = (x1 - x0) / count
-    return ((x0 + index * w + 0.15) / 64.0, y0 / 64.0, (x0 + (index + 1) * w - 0.15) / 64.0, y1 / 64.0)
+    return ((x0 + index * w + 0.15) / 64.0, (y1 - 4) / 64.0,
+            (x0 + (index + 1) * w - 0.15) / 64.0, y1 / 64.0)
 
 def side_rects(arm_layout, hand=False):
     fn = hand_strip if hand else px
     return [fn(arm_layout[s]) for s in SIDES]
 
 def finger_rects(arm_layout, index):
-    return [finger_slice(px(arm_layout[s]), index) for s in SIDES]
+    # finger_slice expects PIXEL rects (it divides by 64 itself); passing
+    # px() fractions here double-divided UVs to ~0.01 (skin's transparent
+    # corner) and made the fingers invisible.
+    return [finger_slice(arm_layout[s], index) for s in SIDES]
 
 # ------------------------------------------------------------ procedural tapered boxes -> triangles
 def tapered_box(S, E, w0, w1, h0, h1, rects, cap_rect=None):
@@ -157,7 +162,7 @@ def arm_bone_tris():
     for i, x in enumerate((-0.42, -0.14, 0.14, 0.42)):
         tris += tapered_box((x, -0.1, -1.0), (x * 0.9, -1.6, 0.2), 0.13, 0.11, 0.17, 0.14,
                             finger_rects(RIGHT_ARM, i),
-                            cap_rect=finger_slice(px(RIGHT_ARM['north']), i))
+                            cap_rect=finger_slice(RIGHT_ARM['north'], i))
     tris += tapered_box((-0.55, -0.9, 0.55), (-0.78, 0.75, -0.95), 0.3, 0.23, 0.3, 0.23,
                         side_rects(RIGHT_ARM, hand=True))
     out['right_hand'] = (1, tris)
@@ -172,7 +177,7 @@ def arm_bone_tris():
     for i, z in enumerate((-8.7, -9.25, -9.8, -10.35)):
         tris += tapered_box((-0.98, 1.7, z), (0.15, 3.6, z), 0.15, 0.12, 0.15, 0.12,
                             finger_rects(LEFT_ARM, i),
-                            cap_rect=finger_slice(px(LEFT_ARM['north']), i))
+                            cap_rect=finger_slice(LEFT_ARM['north'], i))
     tris += tapered_box((0.55, 1.15, -8.3), (0.75, 2.35, -9.9), 0.3, 0.24, 0.3, 0.24,
                         side_rects(LEFT_ARM, hand=True))
     out['left_hand'] = (1, tris)
