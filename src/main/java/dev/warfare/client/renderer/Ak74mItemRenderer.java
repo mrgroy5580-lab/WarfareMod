@@ -152,14 +152,17 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         }
     }
 
-    private static void emitTri(PoseStack poseStack, VertexConsumer buffer, float[] v,
-                                int light, int overlay, float r, float g, float b, float a) {
-        buffer.vertex(poseStack, v[0], v[1], v[2])
+    private final Vector3f scratchNormal = new Vector3f();
+
+    private void emitTri(PoseStack poseStack, VertexConsumer buffer, float[] v,
+                         int light, int overlay, float r, float g, float b, float a) {
+        Vector3f n = poseStack.last().normal().transformDirection(v[5], v[6], v[7], scratchNormal);
+        buffer.vertex(poseStack.last().pose(), v[0], v[1], v[2])
                 .color(r, g, b, a)
                 .uv(v[3], v[4])
                 .overlayCoords(overlay)
                 .uv2(light)
-                .normal(v[5], v[6], v[7])
+                .normal(n.x, n.y, n.z)
                 .endVertex();
     }
 
@@ -176,7 +179,8 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         }
 
         ItemDisplayContext perspective = this.renderPerspective;
-        boolean firstPerson = perspective != null && perspective.isFirstPerson();
+        boolean firstPerson = perspective == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                || perspective == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
 
         // Shot detection: magazine count dropped since last frame.
         int ammo = GunItem.getAmmo(this.currentItemStack);
@@ -273,15 +277,16 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         vert(buffer, poseStack, x3, y3, z3, u3, v3, nx, ny, nz, light);
     }
 
-    private static void vert(VertexConsumer buffer, PoseStack poseStack,
-                             float x, float y, float z, float u, float v,
-                             float nx, float ny, float nz, int light) {
-        buffer.vertex(poseStack, x, y, z)
+    private void vert(VertexConsumer buffer, PoseStack poseStack,
+                      float x, float y, float z, float u, float v,
+                      float nx, float ny, float nz, int light) {
+        Vector3f n = poseStack.last().normal().transformDirection(nx, ny, nz, scratchNormal);
+        buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, 1.0F)
                 .uv(u, v)
                 .overlayCoords(0)
                 .uv2(light)
-                .normal(nx, ny, nz)
+                .normal(n.x, n.y, n.z)
                 .endVertex();
     }
 
@@ -338,7 +343,7 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
     }
 
     /** Small elongated box (casing): half extents x/y 0.011, z 0.030. */
-    private static void emitBrassBox(VertexConsumer buffer, PoseStack poseStack,
+    private void emitBrassBox(VertexConsumer buffer, PoseStack poseStack,
                                      int light, int overlay, float alpha) {
         float hx = 0.011F, hy = 0.011F, hz = 0.030F;
         // +Z cap
@@ -361,7 +366,7 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
                 -hx, -hy, -hz, hx, -hy, -hz, hx, -hy, hz, -hx, -hy, hz, 0, -1, 0);
     }
 
-    private static void boxFace(VertexConsumer buffer, PoseStack poseStack, int light, int overlay,
+    private void boxFace(VertexConsumer buffer, PoseStack poseStack, int light, int overlay,
                                 float alpha,
                                 float x0, float y0, float z0,
                                 float x1, float y1, float z1,
@@ -376,15 +381,16 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         brassVert(buffer, poseStack, x3, y3, z3, 0, 0, nx, ny, nz, light, overlay, alpha);
     }
 
-    private static void brassVert(VertexConsumer buffer, PoseStack poseStack,
-                                  float x, float y, float z, float u, float v,
-                                  float nx, float ny, float nz, int light, int overlay, float alpha) {
-        buffer.vertex(poseStack, x, y, z)
+    private void brassVert(VertexConsumer buffer, PoseStack poseStack,
+                           float x, float y, float z, float u, float v,
+                           float nx, float ny, float nz, int light, int overlay, float alpha) {
+        Vector3f n = poseStack.last().normal().transformDirection(nx, ny, nz, scratchNormal);
+        buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
                 .overlayCoords(overlay)
                 .uv2(light)
-                .normal(nx, ny, nz)
+                .normal(n.x, n.y, n.z)
                 .endVertex();
     }
 
@@ -398,7 +404,7 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         }
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Vec3 right = look.cross(Vec3.UP);
+        Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
         right = right.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : right.normalize();
         // Muzzle sits roughly ahead, slightly right and below the eye in FP view.
         Vec3 muzzle = eye.add(look.scale(1.35)).add(right.scale(0.14)).add(0.0, -0.17, 0.0);
