@@ -152,19 +152,31 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         }
     }
 
-    private final Vector3f scratchIn = new Vector3f();
     private final Vector3f scratchNormal = new Vector3f();
+
+    /**
+     * Transform a direction by the current normal matrix into
+     * {@link #scratchNormal}. JOML's Matrix3f in MC 1.20.1 offers no
+     * transformDirection overload, so multiply the public column-major
+     * fields directly.
+     */
+    private void transformNormal(PoseStack poseStack, float nx, float ny, float nz) {
+        org.joml.Matrix3f m = poseStack.last().normal();
+        scratchNormal.set(
+                m.m00 * nx + m.m10 * ny + m.m20 * nz,
+                m.m01 * nx + m.m11 * ny + m.m21 * nz,
+                m.m02 * nx + m.m12 * ny + m.m22 * nz);
+    }
 
     private void emitTri(PoseStack poseStack, VertexConsumer buffer, float[] v,
                          int light, int overlay, float r, float g, float b, float a) {
-        scratchIn.set(v[5], v[6], v[7]);
-        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
+        transformNormal(poseStack, v[5], v[6], v[7]);
         buffer.vertex(poseStack.last().pose(), v[0], v[1], v[2])
                 .color(r, g, b, a)
                 .uv(v[3], v[4])
                 .overlayCoords(overlay)
                 .uv2(light)
-                .normal(n.x, n.y, n.z)
+                .normal(scratchNormal.x, scratchNormal.y, scratchNormal.z)
                 .endVertex();
     }
 
@@ -282,14 +294,13 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
     private void vert(VertexConsumer buffer, PoseStack poseStack,
                       float x, float y, float z, float u, float v,
                       float nx, float ny, float nz, int light) {
-        scratchIn.set(nx, ny, nz);
-        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
+        transformNormal(poseStack, nx, ny, nz);
         buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, 1.0F)
                 .uv(u, v)
                 .overlayCoords(0)
                 .uv2(light)
-                .normal(n.x, n.y, n.z)
+                .normal(scratchNormal.x, scratchNormal.y, scratchNormal.z)
                 .endVertex();
     }
 
@@ -387,14 +398,13 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
     private void brassVert(VertexConsumer buffer, PoseStack poseStack,
                            float x, float y, float z, float u, float v,
                            float nx, float ny, float nz, int light, int overlay, float alpha) {
-        scratchIn.set(nx, ny, nz);
-        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
+        transformNormal(poseStack, nx, ny, nz);
         buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
                 .overlayCoords(overlay)
                 .uv2(light)
-                .normal(n.x, n.y, n.z)
+                .normal(scratchNormal.x, scratchNormal.y, scratchNormal.z)
                 .endVertex();
     }
 
