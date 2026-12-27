@@ -152,11 +152,13 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         }
     }
 
+    private final Vector3f scratchIn = new Vector3f();
     private final Vector3f scratchNormal = new Vector3f();
 
     private void emitTri(PoseStack poseStack, VertexConsumer buffer, float[] v,
                          int light, int overlay, float r, float g, float b, float a) {
-        Vector3f n = poseStack.last().normal().transformDirection(v[5], v[6], v[7], scratchNormal);
+        scratchIn.set(v[5], v[6], v[7]);
+        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
         buffer.vertex(poseStack.last().pose(), v[0], v[1], v[2])
                 .color(r, g, b, a)
                 .uv(v[3], v[4])
@@ -263,7 +265,7 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         poseStack.popPose();
     }
 
-    private static void quad(VertexConsumer buffer, PoseStack poseStack,
+    private void quad(VertexConsumer buffer, PoseStack poseStack,
                              float x0, float y0, float z0, float u0, float v0,
                              float x1, float y1, float z1, float u1, float v1,
                              float x2, float y2, float z2, float u2, float v2,
@@ -280,7 +282,8 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
     private void vert(VertexConsumer buffer, PoseStack poseStack,
                       float x, float y, float z, float u, float v,
                       float nx, float ny, float nz, int light) {
-        Vector3f n = poseStack.last().normal().transformDirection(nx, ny, nz, scratchNormal);
+        scratchIn.set(nx, ny, nz);
+        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
         buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, 1.0F)
                 .uv(u, v)
@@ -384,7 +387,8 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
     private void brassVert(VertexConsumer buffer, PoseStack poseStack,
                            float x, float y, float z, float u, float v,
                            float nx, float ny, float nz, int light, int overlay, float alpha) {
-        Vector3f n = poseStack.last().normal().transformDirection(nx, ny, nz, scratchNormal);
+        scratchIn.set(nx, ny, nz);
+        Vector3f n = poseStack.last().normal().transformDirection(scratchIn, scratchNormal);
         buffer.vertex(poseStack.last().pose(), x, y, z)
                 .color(1.0F, 1.0F, 1.0F, alpha)
                 .uv(u, v)
