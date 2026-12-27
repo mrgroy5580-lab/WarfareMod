@@ -1,13 +1,13 @@
 {
   "itemGroup.warfare.combat": "Warfare - Firearms",
-  "item.warfare.ak74m": "AK-74M",
+  "item.warfare.ak74m": "AK-47",
   "item.warfare.ammo_545": "5.45x39mm Ammo",
   "entity.warfare.bullet": "Bullet",
   "gui.warfare.ammo": "Ammo: %s / %s",
   "gui.warfare.reloading": "Reloading...",
   "key.warfare.reload": "Reload weapon",
   "key.categories.warfare": "Warfare",
-  "subtitles.warfare.ak74m_shot": "AK-74M fires",
+  "subtitles.warfare.ak74m_shot": "AK-47 fires",
   "subtitles.warfare.ak74m_reload": "Weapon reloads",
   "subtitles.warfare.ak74m_dry_fire": "Dry fire click",
   "gui.warfare.reserve": "Reserve: %s"

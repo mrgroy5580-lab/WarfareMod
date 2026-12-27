@@ -59,7 +59,7 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
 
     // Ejection port in item (render) space: right side of the receiver,
     // just above the bolt bone. Render-space -X is the gun's right side.
-    private static final Vector3f PORT_POS = new Vector3f(-0.045F, 0.228F, -0.34F);
+    private static final Vector3f PORT_POS = new Vector3f(-0.061F, 0.235F, -0.353F);
     private static final float SHELL_LIFE = 0.55F;
     private static final int SHELL_POOL = 24;
 
