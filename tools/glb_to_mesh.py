@@ -124,7 +124,9 @@ def tapered_box(S, E, w0, w1, h0, h1, rects, cap_rect=None):
         refv = outward_dir if outward_dir is not None else sub(cen, outward_from)
         if sum(n[k] * refv[k] for k in range(3)) < 0:
             b, c, ub, uc = c, b, uc, ub
-        tris.append((a, b, c, ua, ub, uc))
+            n = mul(n, -1.0)
+        fn = norm(n)  # flat face normal for procedural arm parts
+        tris.append((a, b, c, ua, ub, uc, fn, fn, fn))
     for i in range(4):
         j = (i + 1) % 4
         u0, v0, u1, v1 = rects[i]
@@ -177,6 +179,64 @@ def arm_bone_tris():
     return out
 
 # ------------------------------------------------------------ main conversion
+def _mat3_inverse_transpose(m):
+    """Inverse-transpose of the upper 3x3 of column-major 4x4 m, as rows."""
+    a = [[m[c * 4 + r] for c in range(3)] for r in range(3)]
+    det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
+         - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+         + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+    if abs(det) < 1e-20:
+        return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    inv = [[0] * 3 for _ in range(3)]
+    inv[0][0] = (a[1][1] * a[2][2] - a[1][2] * a[2][1]) / det
+    inv[0][1] = -(a[0][1] * a[2][2] - a[0][2] * a[2][1]) / det
+    inv[0][2] = (a[0][1] * a[1][2] - a[0][2] * a[1][1]) / det
+    inv[1][0] = -(a[1][0] * a[2][2] - a[1][2] * a[2][0]) / det
+    inv[1][1] = (a[0][0] * a[2][2] - a[0][2] * a[2][0]) / det
+    inv[1][2] = -(a[0][0] * a[1][2] - a[0][2] * a[1][0]) / det
+    inv[2][0] = (a[1][0] * a[2][1] - a[1][1] * a[2][0]) / det
+    inv[2][1] = -(a[0][0] * a[2][1] - a[0][1] * a[2][0]) / det
+    inv[2][2] = (a[0][0] * a[1][1] - a[0][1] * a[1][0]) / det
+    return [[inv[c][r] for c in range(3)] for r in range(3)]
+
+def world_parts_n(gltf, bin_data):
+    """Like conv.world_parts but also returns world-space smooth normals.
+    [(part_node_name, world_positions, uvs, world_normals_or_None, indices)]"""
+    nodes = gltf['nodes']; parent = [-1] * len(nodes)
+    for i, n in enumerate(nodes):
+        for c in n.get('children', []):
+            parent[c] = i
+    def world_mat(i):
+        chain = []
+        while i != -1:
+            chain.append(i); i = parent[i]
+        m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+        for idx in reversed(chain):
+            m = conv.mat_mul(m, conv.mat_from_node(nodes[idx]))
+        return m
+    out = []
+    for i, n in enumerate(nodes):
+        if 'mesh' not in n:
+            continue
+        m = world_mat(i)
+        nm = _mat3_inverse_transpose(m)
+        pname = nodes[parent[i]].get('name', 'part') if parent[i] >= 0 else 'part'
+        for prim in gltf['meshes'][n['mesh']]['primitives']:
+            pos = conv.read_accessor(gltf, bin_data, prim['attributes']['POSITION'])
+            uv = (conv.read_accessor(gltf, bin_data, prim['attributes']['TEXCOORD_0'])
+                  if 'TEXCOORD_0' in prim['attributes'] else [(0.0, 0.0)] * len(pos))
+            if 'NORMAL' in prim['attributes']:
+                nrm = conv.read_accessor(gltf, bin_data, prim['attributes']['NORMAL'])
+                wn = []
+                for v in nrm:
+                    nv = tuple(sum(nm[r][c] * v[c] for c in range(3)) for r in range(3))
+                    wn.append(norm(nv))
+            else:
+                wn = [None] * len(pos)
+            idx = [v[0] for v in conv.read_accessor(gltf, bin_data, prim['indices'])]
+            out.append((pname, [conv.xf(m, p) for p in pos], uv, wn, idx))
+    return out
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--input', default='ak-74m.glb')
@@ -187,17 +247,17 @@ def main():
     args = ap.parse_args()
 
     gltf, bin_data = conv.load_glb(args.input)
-    raw = conv.world_parts(gltf, bin_data)
+    raw = world_parts_n(gltf, bin_data)
     order, merged = [], {}
-    for pname, pos, uv, idx in raw:
+    for pname, pos, uv, wn, idx in raw:
         bname = conv.bone_name(pname)
         if bname not in merged:
-            merged[bname] = ([], [], []); order.append(bname)
-        mpos, muv, midx = merged[bname]
-        base = len(mpos); mpos += pos; muv += uv
+            merged[bname] = ([], [], [], []); order.append(bname)
+        mpos, muv, mwn, midx = merged[bname]
+        base = len(mpos); mpos += pos; muv += uv; mwn += wn
         midx += [i + base for i in idx]
 
-    all_pts = [p for pos, _u, _i in merged.values() for p in pos]
+    all_pts = [p for pos, _u, _n, _i in merged.values() for p in pos]
     mn, mx = conv.bbox(all_pts)
     length = max(mx[k] - mn[k] for k in range(3))
     scale = args.target_length / length
@@ -208,11 +268,11 @@ def main():
         return tuple((p[k] - origin[k]) * scale for k in range(3))
 
     parts_geo = [(name, [to_geo(p) for p in merged[name][0]], merged[name][1],
-                  merged[name][2]) for name in order]
+                  merged[name][3], merged[name][2]) for name in order]
 
     # pivots: identical strategy to the voxel converter (animations depend on them)
     pivots = {}
-    for name, pos, _uv, _idx in parts_geo:
+    for name, pos, _uv, _idx, _wn in parts_geo:
         pmn, pmx = conv.bbox(pos)
         centre = [(pmn[k] + pmx[k]) / 2 for k in range(3)]
         if name in conv.TOP_PIVOT_BONES:
@@ -262,11 +322,16 @@ def main():
         return (-p[0] / 16.0, p[1] / 16.0, p[2] / 16.0)
 
     bone_tris = {}   # name -> (flags, [(p1,p2,p3,uv1,uv2,uv3) geo-space, correct winding])
-    for name, pos, uv, idx in parts_geo:
+    for name, pos, uv, idx, wn in parts_geo:
         tris = []
         for t in range(0, len(idx), 3):
             ia, ib, ic = idx[t], idx[t + 1], idx[t + 2]
-            tris.append((pos[ia], pos[ib], pos[ic], uv[ia], uv[ib], uv[ic]))
+            a, b, c = pos[ia], pos[ib], pos[ic]
+            fn = tri_normal(a, b, c)
+            na = wn[ia] if wn[ia] is not None else fn
+            nb = wn[ib] if wn[ib] is not None else fn
+            nc = wn[ic] if wn[ic] is not None else fn
+            tris.append((a, b, c, uv[ia], uv[ib], uv[ic], na, nb, nc))
         bone_tris[name] = (0, tris)
     bone_tris.update(arm_bone_tris())
     bone_tris['muzzle'] = (0, [])
@@ -282,15 +347,15 @@ def main():
         blob.append(struct.pack('>B', flags))
         blob.append(struct.pack('>I', len(tris)))
         total_tris += len(tris)
-        for (a, b, c, ua, ub, uc) in tris:
-            n_geo = tri_normal(a, b, c)
-            n_render = (-n_geo[0], n_geo[1], n_geo[2])
-            # X mirror flips winding -> emit (a, c, b); flags=1 arm tris were
-            # already made outward-facing in geo space by tapered_box().
-            for (p, u) in ((a, ua), (c, uc), (b, ub)):
+        for (a, b, c, ua, ub, uc, na, nb, nc) in tris:
+            # X mirror flips winding -> emit (a, c, b), each corner carrying
+            # its own (mirrored) smooth normal; flags=1 arm tris were already
+            # made outward-facing in geo space by tapered_box().
+            for (p, u, nv) in ((a, ua, na), (c, uc, nc), (b, ub, nb)):
                 rp = to_render(p)
+                nr = (-nv[0], nv[1], nv[2])
                 blob.append(struct.pack('>8f', rp[0], rp[1], rp[2], u[0], u[1],
-                                        n_render[0], n_render[1], n_render[2]))
+                                        nr[0], nr[1], nr[2]))
     os.makedirs(os.path.dirname(args.mesh_out), exist_ok=True)
     with open(args.mesh_out, 'wb') as f:
         f.write(b''.join(blob))
