@@ -13,3 +13,4 @@ repo/
 bin/
 # (Gradle wrapper 8.1.1 is committed: the developer's local Gradle is 8.1.1 on
 #  a Java 8 JAVA_HOME and cannot generate a wrapper in the project root.)
+__pycache__/
