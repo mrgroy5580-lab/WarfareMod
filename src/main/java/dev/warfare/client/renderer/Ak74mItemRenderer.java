@@ -156,16 +156,12 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
 
     /**
      * Transform a direction by the current normal matrix into
-     * {@link #scratchNormal}. JOML's Matrix3f in MC 1.20.1 offers no
-     * transformDirection overload, so multiply the public column-major
-     * fields directly.
+     * {@link #scratchNormal}. Uses {@code Matrix3f.transform(Vector3f)} -
+     * the same call GeckoLib's own cube renderer uses in this JOML version
+     * (there is no transformDirection overload on Matrix3f here).
      */
     private void transformNormal(PoseStack poseStack, float nx, float ny, float nz) {
-        org.joml.Matrix3f m = poseStack.last().normal();
-        scratchNormal.set(
-                m.m00 * nx + m.m10 * ny + m.m20 * nz,
-                m.m01 * nx + m.m11 * ny + m.m21 * nz,
-                m.m02 * nx + m.m12 * ny + m.m22 * nz);
+        poseStack.last().normal().transform(scratchNormal.set(nx, ny, nz));
     }
 
     private void emitTri(PoseStack poseStack, VertexConsumer buffer, float[] v,
