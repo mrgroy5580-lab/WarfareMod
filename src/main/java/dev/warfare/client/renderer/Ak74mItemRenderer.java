@@ -224,7 +224,16 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
         spawnSmokeParticles();
     }
 
-    /** Re-render only the arm bones with the local player's own skin texture. */
+    /**
+     * Re-render only the arm bones with the local player's own skin texture.
+     * <p>
+     * Deliberately NOT GeckoLib's {@code reRender}: its {@code actuallyRender}
+     * calls {@code AnimatableTexture.setAndUpdate}, which ends with
+     * {@code RenderSystem.setShaderTexture(0, gunTexture)} - rebinding the gun
+     * atlas right before our skin vertices are drawn, so the arms sampled the
+     * gun texture (wood-orange shards / dark smudges instead of skin). Walk
+     * the bones manually instead; they are already posed by the main pass.
+     */
     private void renderSkinPass(PoseStack poseStack, GunItem animatable, BakedGeoModel model,
                                 MultiBufferSource bufferSource, float partialTick,
                                 int packedLight, int packedOverlay,
@@ -234,15 +243,47 @@ public class Ak74mItemRenderer extends GeoItemRenderer<GunItem> {
             return;
         }
         ResourceLocation skin = mc.player.getSkinTextureLocation();
-        RenderType skinType = RenderType.entityCutout(skin);
+        RenderType skinType = skinRenderType(skin);
+        VertexConsumer skinBuffer = bufferSource.getBuffer(skinType);
         skinPass = true;
         try {
-            reRender(model, poseStack, bufferSource, animatable, skinType,
-                    bufferSource.getBuffer(skinType), partialTick, packedLight, packedOverlay,
-                    red, green, blue, alpha);
+            poseStack.pushPose();
+            for (GeoBone bone : model.topLevelBones()) {
+                renderRecursively(poseStack, animatable, bone, skinType, bufferSource, skinBuffer,
+                        true, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            }
+            poseStack.popPose();
         } finally {
             skinPass = false;
         }
+    }
+
+    private ResourceLocation cachedSkinLocation;
+    private RenderType cachedSkinType;
+
+    /** Cached per skin location (a fresh RenderType every frame would leak
+     *  BufferSource builders and can confuse texture-state caching). */
+    private RenderType skinRenderType(ResourceLocation skin) {
+        if (!skin.equals(cachedSkinLocation)) {
+            cachedSkinLocation = skin;
+            cachedSkinType = RenderType.entityCutout(skin);
+        }
+        return cachedSkinType;
+    }
+
+    /** Belt and braces: if anything calls this during the skin pass, bind the
+     *  player's skin instead of letting GeckoLib rebind the gun texture. */
+    @Override
+    public void updateAnimatedTextureFrame(GunItem animatable) {
+        if (skinPass) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(
+                        0, mc.player.getSkinTextureLocation());
+            }
+            return;
+        }
+        super.updateAnimatedTextureFrame(animatable);
     }
 
     /** Crossed star quads at the muzzle, scaled by the muzzle_flash bone animation. */
