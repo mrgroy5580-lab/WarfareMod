@@ -1,0 +1,14 @@
+{
+  "ak74m_shot": {
+    "sounds": [{ "name": "warfare:ak74m_shot", "stream": false }],
+    "subtitle": "subtitles.warfare.ak74m_shot"
+  },
+  "ak74m_reload": {
+    "sounds": [{ "name": "warfare:ak74m_reload", "stream": false }],
+    "subtitle": "subtitles.warfare.ak74m_reload"
+  },
+  "ak74m_dry_fire": {
+    "sounds": [{ "name": "warfare:ak74m_dry_fire", "stream": false }],
+    "subtitle": "subtitles.warfare.ak74m_dry_fire"
+  }
+}

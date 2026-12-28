@@ -1,0 +1,245 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ak74m",
+        "texture_width": 2048,
+        "texture_height": 2048,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          0,
+          -0.4
+        ]
+      },
+      "bones": [
+        {
+          "name": "gun_root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "magazine",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            2.617,
+            -5.848
+          ]
+        },
+        {
+          "name": "stock",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            1.643,
+            5.347
+          ]
+        },
+        {
+          "name": "rear_sight",
+          "parent": "gun_root",
+          "pivot": [
+            0.014,
+            3.835,
+            -7.039
+          ]
+        },
+        {
+          "name": "grip",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "upper_receiver",
+          "parent": "gun_root",
+          "pivot": [
+            0.013,
+            3.57,
+            -2.791
+          ]
+        },
+        {
+          "name": "barrel",
+          "parent": "gun_root",
+          "pivot": [
+            -0.148,
+            2.725,
+            -16.533
+          ]
+        },
+        {
+          "name": "front_sight",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            3.501,
+            -17.934
+          ]
+        },
+        {
+          "name": "fire_selector",
+          "parent": "gun_root",
+          "pivot": [
+            0.693,
+            2.704,
+            -2.396
+          ]
+        },
+        {
+          "name": "sling_mount",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            0.071,
+            7.726
+          ]
+        },
+        {
+          "name": "bolt",
+          "parent": "gun_root",
+          "pivot": [
+            0.338,
+            3.568,
+            -6.443
+          ]
+        },
+        {
+          "name": "receiver_lower",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            2.311,
+            -3.051
+          ]
+        },
+        {
+          "name": "trigger",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            1.805,
+            -1.731
+          ]
+        },
+        {
+          "name": "handguard_upper",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            3.528,
+            -10.689
+          ]
+        },
+        {
+          "name": "trigger_guard",
+          "parent": "gun_root",
+          "pivot": [
+            0.055,
+            1.283,
+            -2.378
+          ]
+        },
+        {
+          "name": "magazine_release",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            1.643,
+            -3.272
+          ]
+        },
+        {
+          "name": "gas_block",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            3.146,
+            -15.441
+          ]
+        },
+        {
+          "name": "gas_cylinder",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            3.774,
+            -13.588
+          ]
+        },
+        {
+          "name": "handguard",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            2.524,
+            -9.99
+          ]
+        },
+        {
+          "name": "muzzle",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            2.894,
+            -20.506
+          ]
+        },
+        {
+          "name": "muzzle_flash",
+          "parent": "muzzle",
+          "pivot": [
+            0.0,
+            2.894,
+            -20.506
+          ]
+        },
+        {
+          "name": "right_hand",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            -0.5,
+            0.0
+          ]
+        },
+        {
+          "name": "right_arm",
+          "parent": "right_hand",
+          "pivot": [
+            0.0,
+            -0.5,
+            0.0
+          ]
+        },
+        {
+          "name": "left_hand",
+          "parent": "gun_root",
+          "pivot": [
+            0.0,
+            1.281,
+            -9.99
+          ]
+        },
+        {
+          "name": "left_arm",
+          "parent": "left_hand",
+          "pivot": [
+            0.0,
+            1.281,
+            -9.99
+          ]
+        }
+      ]
+    }
+  ]
+}

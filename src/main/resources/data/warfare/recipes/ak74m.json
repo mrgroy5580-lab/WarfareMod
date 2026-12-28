@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IBI",
+    "S P"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "B": { "item": "minecraft:iron_block" },
+    "S": { "item": "minecraft:stick" },
+    "P": { "item": "minecraft:gunpowder" }
+  },
+  "result": { "item": "warfare:ak74m" }
+}

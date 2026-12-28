@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        // ForgeGradle is also published to the Forge maven - fallback source
+        // in case the Plugin Portal is unreachable/times out.
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'warfare'

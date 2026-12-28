@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:gunpowder" },
+    { "item": "minecraft:copper_ingot" }
+  ],
+  "result": { "item": "warfare:ammo_545", "count": 8 }
+}
